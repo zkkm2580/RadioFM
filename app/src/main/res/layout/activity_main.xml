@@ -13,13 +13,32 @@
         android:background="@color/header_background"
         android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- 标题（左）与实时海拔（右）同一行 -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="FM 网络收音机"
-            android:textColor="@color/header_title_text"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="网络收音机"
+                android:textColor="@color/header_title_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_altitude"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end|center_vertical"
+                android:singleLine="true"
+                android:text="海拔 --"
+                android:textColor="@color/header_subtitle_text"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tv_current_channel"
