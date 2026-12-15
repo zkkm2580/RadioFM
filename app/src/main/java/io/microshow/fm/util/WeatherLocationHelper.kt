@@ -32,12 +32,13 @@ import kotlin.concurrent.thread
  */
 class WeatherLocationHelper(
     private val context: Context,
-    private val onUpdate: (location: String, weather: String) -> Unit
+    private val onUpdate: (location: String, weather: String, altitude: String) -> Unit
 ) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var lastLocationText = "正在定位..."
     private var lastWeatherText = "天气获取中..."
+    private var lastAltitudeText = "海拔 --"
 
     private var isRunning = false
     private var isGpsFixReceived = false
@@ -292,6 +293,17 @@ class WeatherLocationHelper(
         val lat = location.latitude
         val lon = location.longitude
 
+        // 海拔：只采用 GPS 定位自带高度。网络/被动定位的 altitude 常为 0 或伪造值，
+        // 不做兜底猜测，拿不到就显示“海拔 --”，避免给出错误的海拔数字。
+        if (isGps && location.hasAltitude()) {
+            val meters = location.altitude
+            val altText = "海拔 ${Math.round(meters)} m"
+            if (altText != lastAltitudeText) {
+                lastAltitudeText = altText
+                postUpdate()
+            }
+        }
+
         val now = System.currentTimeMillis()
         val shouldGeocode = if (lastGeocodedLat == 0.0 && lastGeocodedLon == 0.0) {
             true
@@ -539,7 +551,7 @@ class WeatherLocationHelper(
 
     private fun postUpdate() {
         mainHandler.post {
-            onUpdate(lastLocationText, lastWeatherText)
+            onUpdate(lastLocationText, lastWeatherText, lastAltitudeText)
         }
     }
 
