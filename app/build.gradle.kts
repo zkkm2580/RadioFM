@@ -11,8 +11,8 @@ android {
         applicationId = "io.nbhg.fm"
         minSdk = 21
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.2.5-jwt"
+        versionCode = 11
+        versionName = "1.2.6-altitude"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
