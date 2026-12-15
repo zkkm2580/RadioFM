@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity(), PlayerKeyListenerDelegate.KeycodeListe
     private lateinit var tvClock: TextView
     private lateinit var tvLocation: TextView
     private lateinit var tvWeather: TextView
+    private lateinit var tvAltitude: TextView
     private lateinit var rvChannels: RecyclerView
     private lateinit var channelAdapter: ChannelAdapter
 
@@ -87,7 +88,7 @@ class MainActivity : AppCompatActivity(), PlayerKeyListenerDelegate.KeycodeListe
                 activeChannel = channel
                 tvCurrentChannel.text = "${channel.name} · $status"
             } else {
-                tvCurrentChannel.text = "FM网络收音机 · $status"
+                tvCurrentChannel.text = "网络收音机 · $status"
             }
 
             if (index >= 0) {
@@ -109,12 +110,14 @@ class MainActivity : AppCompatActivity(), PlayerKeyListenerDelegate.KeycodeListe
         tvClock = findViewById(R.id.tv_clock)
         tvLocation = findViewById(R.id.tv_location)
         tvWeather = findViewById(R.id.tv_weather)
+        tvAltitude = findViewById(R.id.tv_altitude)
         rvChannels = findViewById(R.id.rv_channels)
 
         // 1. 初始化定位与天气辅助类
-        weatherLocationHelper = WeatherLocationHelper(this) { loc, weather ->
+        weatherLocationHelper = WeatherLocationHelper(this) { loc, weather, altitude ->
             tvLocation.text = loc
             tvWeather.text = weather
+            tvAltitude.text = altitude
         }
 
         // 请求定位权限（若尚未授权）
