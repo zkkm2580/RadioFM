@@ -4,6 +4,23 @@ on:
   push:
     branches: [ "main", "master" ]
   workflow_dispatch:
+    inputs:
+      checkout_ref:
+        description: '要检出的 tag/commit（留空则使用当前分支）'
+        required: false
+        default: ''
+      release_tag:
+        description: '自定义 Release tag（留空则自动生成）'
+        required: false
+        default: ''
+      release_name:
+        description: '自定义 Release 标题（留空则自动生成）'
+        required: false
+        default: ''
+      release_note:
+        description: '备注（恢复历史版本时填写版本说明）'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -15,6 +32,8 @@ jobs:
     steps:
     - name: 检出代码
       uses: actions/checkout@v4
+      with:
+        ref: ${{ inputs.checkout_ref || github.ref }}
 
     - name: 设置 JDK 17
       uses: actions/setup-java@v4
@@ -33,7 +52,11 @@ jobs:
     - name: 整理发布 APK 文件
       id: release_apk
       run: |
-        TAG_NAME="v1.2.6-altitude-$(date +'%Y%m%d%H%M')"
+        if [ -n "${{ inputs.release_tag }}" ]; then
+          TAG_NAME="${{ inputs.release_tag }}"
+        else
+          TAG_NAME="v1.2.6-altitude-$(date +'%Y%m%d%H%M')"
+        fi
         echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
         mkdir -p release_dist
         cp app/build/outputs/apk/debug/*.apk "release_dist/FM网络收音机.apk"
@@ -50,8 +73,9 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ steps.release_apk.outputs.tag_name }}
-        name: 网络收音机 v1.2.6 海拔版 (${{ steps.release_apk.outputs.tag_name }})
+        name: ${{ inputs.release_name || format('网络收音机 v1.2.6 海拔版 ({0})', steps.release_apk.outputs.tag_name) }}
         body: |
+          ${{ inputs.release_note && format('> 历史版本恢复：{0}', inputs.release_note) || '' }}
           ### 网络收音机 (RadioFM) 更新说明
 
           > 界面标题去掉「FM」二字，并在标题右侧新增实时海拔显示（读取设备 GPS 定位自带的 altitude，仅在有 GPS 高度时显示，拿不到则显示「海拔 --」）。versionCode 为 11，可直接覆盖安装。
