@@ -262,9 +262,9 @@ class RadioPlayerService : Service() {
     private fun initLibVlc() {
         try {
             val options = arrayListOf(
-                // 网络缓冲：与官方客户端取同一量级。过大的值（如 2500）会让直播流延迟持续堆积，
-                // 切台后画面/声音明显滞后，且弱网恢复后要等更久才出声。
-                "--network-caching=1500",
+                // 网络缓冲：调小到 500ms 以降低直播延迟、切台更快出声；
+                // 过大的值（如 1500/2500）会让直播延迟持续堆积、切台后画面/声音滞后，弱网恢复后要等更久才出声。
+                "--network-caching=500",
                 // 纯音频应用，关闭字幕文件自动探测，避免网络流里的字幕轨拖慢解封装
                 "--no-sub-autodetect-file"
             )
@@ -594,7 +594,7 @@ class RadioPlayerService : Service() {
                 // 开硬解 → :codec=<Mediacodec模块>,all；关硬解 → :codec=all。
                 setHWDecoderEnabled(!useSoftwareDecoder, false)
                 addOption(":http-user-agent=$VLC_USER_AGENT")
-                addOption(":network-caching=1500")
+                addOption(":network-caching=500")
                 // 默认不加 :demux=。加任何 :demux 都会跳过 libvlc 的格式探测，
                 // 让本来能靠 probe 识别的流（HLS、MP4、AAC）直接解析失败。
                 if (forceTsDemux) {

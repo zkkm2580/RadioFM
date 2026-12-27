@@ -55,7 +55,7 @@ jobs:
         if [ -n "${{ inputs.release_tag }}" ]; then
           TAG_NAME="${{ inputs.release_tag }}"
         else
-          TAG_NAME="v1.2.6-altitude-$(date +'%Y%m%d%H%M')"
+          TAG_NAME="v1.2.7-lowlatency-$(date +'%Y%m%d%H%M')"
         fi
         echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
         mkdir -p release_dist
@@ -73,12 +73,12 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ steps.release_apk.outputs.tag_name }}
-        name: ${{ inputs.release_name || format('网络收音机 v1.2.6 海拔版 ({0})', steps.release_apk.outputs.tag_name) }}
+        name: ${{ inputs.release_name || format('网络收音机 v1.2.7 低延迟版 ({0})', steps.release_apk.outputs.tag_name) }}
         body: |
           ${{ inputs.release_note && format('> 历史版本恢复：{0}', inputs.release_note) || '' }}
           ### 网络收音机 (RadioFM) 更新说明
 
-          > 界面标题去掉「FM」二字，并在标题右侧新增实时海拔显示（读取设备 GPS 定位自带的 altitude，仅在有 GPS 高度时显示，拿不到则显示「海拔 --」）。versionCode 为 11，可直接覆盖安装。
+          > 网络缓冲由 1500ms 调小到 500ms，降低直播延迟、切台更快出声；保留标题右侧实时海拔显示（读取设备 GPS 定位自带的 altitude，拿不到则显示「海拔 --」）。versionCode 为 12，可直接覆盖安装。
 
           - 播放内核统一为 VideoLAN LibVLC，所有电台流一律由 VLC 播放：
             - 不再按格式分流引擎：网络电台、HLS (.m3u8)、AAC/MP3、Tvheadend MPEG-TS 全部交由 LibVLC 解码；
@@ -86,7 +86,7 @@ jobs:
             - 硬解开关交给 Media.setHWDecoderEnabled()（官方源码：开硬解 :codec=<Mediacodec模块>,all，关硬解 :codec=all，all 为有效伪模块名）；
             - 内核升级至 libvlc-all 3.7.1（LibVLC 3.0.23 正式版，与官方 VLC 客户端同款）；
             - 三级容灾：自动探测失败 → 强制 :demux=ts 重试 → 强制 TS + 转软解 → 延时回到自动探测；
-            - 网络缓冲 1500ms；UA 对齐官方式样 VLC/3.0.23 LibVLC/3.0.23；
+            - 网络缓冲 500ms；UA 对齐官方式样 VLC/3.0.23 LibVLC/3.0.23；
             - Media3 仅保留 MediaSession 的 Player 载体作用，不参与解码。
 
           - 全面支持汽车方向盘换台与车载中控控制：
